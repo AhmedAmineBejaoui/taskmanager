@@ -1,3 +1,30 @@
+<!-- portfolio-language-guide -->
+# taskmanager
+
+**English** · [Deutsch](#deutsch) · [Français](#français)
+
+Explore the taskmanager source code and existing documentation. · JavaScript
+
+<details>
+<summary>Deutsch</summary>
+
+## Deutsch
+
+Quellcode und vorhandene Dokumentation von taskmanager entdecken. · JavaScript
+
+</details>
+
+<details>
+<summary>Français</summary>
+
+## Français
+
+Découvrir le code source et la documentation existante de taskmanager. · JavaScript
+
+</details>
+
+---
+
 # Task Manager
 
 A small Express REST API for managing tasks. Tasks are stored in memory and are lost when the server restarts.
