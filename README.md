@@ -38,6 +38,8 @@ npm ci
 npm start
 ```
 
+Always run `npm ci` first to replace the historical vendored dependencies; do not run the checked-in `node_modules` copy. The lockfile is the supported dependency source and is audited in CI.
+
 The API listens only on IPv4 loopback (`127.0.0.1:5000`). Local CLI requests work without an Origin header; browser requests must be same-origin with the local Host. Separate-origin frontends are intentionally not supported by default.
 
 ## API

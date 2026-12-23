@@ -42,15 +42,5 @@ jobs:
         working-directory: ${{ runner.temp }}/task-test
         run: npm test
       - name: Report and gate high or critical dependency advisories
-        id: dependency-audit
         working-directory: ${{ runner.temp }}/task-test
         run: npm audit --audit-level=high
-      - name: Generate compatible lockfile candidate in the disposable runner
-        if: failure() && steps.dependency-audit.outcome == 'failure'
-        working-directory: ${{ runner.temp }}/task-test
-        shell: bash
-        run: |
-          status=0
-          npm audit fix --package-lock-only --ignore-scripts --no-fund || status=$?
-          node -e 'const fs=require("node:fs"); for(const name of ["package.json","package-lock.json"]){const data=fs.readFileSync(name,"utf8"); for(let i=0;i<data.length;i+=3500) console.log("DADOU_CANDIDATE " + name + " " + JSON.stringify(data.slice(i,i+3500)));}'
-          exit "$status"
