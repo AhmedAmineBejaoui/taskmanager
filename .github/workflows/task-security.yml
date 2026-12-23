@@ -41,3 +41,6 @@ jobs:
       - name: Run backend test suite
         working-directory: ${{ runner.temp }}/task-test
         run: npm test
+      - name: Report and gate high or critical dependency advisories
+        working-directory: ${{ runner.temp }}/task-test
+        run: npm audit --audit-level=high
