@@ -34,11 +34,11 @@ A small Express REST API for managing tasks. Tasks are stored in memory and are 
 Install Node.js and npm, then from the repository root:
 
 ```sh
-npm install
-node backend/server.js
+npm ci
+npm start
 ```
 
-The API listens on port 5000. The direct Node command works independently of the npm startup script.
+The API listens only on IPv4 loopback (`127.0.0.1:5000`). Local CLI requests work without an Origin header; browser requests must be same-origin with the local Host. Separate-origin frontends are intentionally not supported by default.
 
 ## API
 
@@ -52,13 +52,13 @@ The API listens on port 5000. The direct Node command works independently of the
 Example local request:
 
 ```sh
-curl -X POST http://localhost:5000/tasks -H 'Content-Type: application/json' -d '{"title":"Example","description":"Demo task","status":"pending"}'
-curl http://localhost:5000/tasks
+curl -X POST http://127.0.0.1:5000/tasks -H 'Content-Type: application/json' -d '{"title":"Example","description":"Demo task","status":"pending"}'
+curl http://127.0.0.1:5000/tasks
 ```
 
 ## Architecture and limitations
 
 - `backend/server.js`: Express routes, JSON parsing and in-memory storage.
-- No authentication or authorization is implemented; CORS is unrestricted. Use only in a trusted local development environment, not as a public service.
-- Request validation and persistent storage are not implemented.
-- The npm test script is a placeholder, not an automated test suite.
+- No authentication or authorization is implemented. The loopback/Host/Origin controls reduce accidental exposure and cross-origin browser requests, but do not protect against other local processes. Do not expose this service through a public proxy or use real or sensitive data.
+- POST and PUT accept JSON objects (32 KiB maximum), with `title` (1–200 characters), optional `description` (up to 4,000), and optional `status` (up to 64); PUT can update any non-empty subset. Unknown fields and non-canonical/unsafe numeric IDs return 400. Malformed JSON and unsupported content types receive generic errors.
+- Storage is intentionally in-memory. Run `npm test` for loopback HTTP regression tests.
