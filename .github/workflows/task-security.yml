@@ -11,12 +11,33 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
+      # The existing frontend gitlink has no .gitmodules entry. Fetch and archive
+      # only the backend test sources without initializing any submodule.
+      - name: Fetch exact commit and materialize backend sources
+        shell: bash
+        env:
+          GH_READ_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo="$RUNNER_TEMP/task-source.git"
+          destination="$RUNNER_TEMP/task-test"
+          git init --bare "$repo"
+          git -C "$repo" remote add origin "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}.git"
+          auth=$(printf 'x-access-token:%s' "$GH_READ_TOKEN" | base64 -w0)
+          printf '::add-mask::%s\n' "$auth"
+          GIT_TERMINAL_PROMPT=0 GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.extraHeader \
+            GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth" \
+            git -C "$repo" fetch --depth=1 --no-tags origin "$GITHUB_SHA"
+          unset auth GH_READ_TOKEN
+          test "$(git -C "$repo" rev-parse FETCH_HEAD)" = "$GITHUB_SHA"
+          mkdir -p "$destination"
+          git -C "$repo" archive FETCH_HEAD backend test package.json package-lock.json | tar -x -C "$destination"
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
       - name: Install lockfile dependencies without lifecycle scripts
+        working-directory: ${{ runner.temp }}/task-test
         run: npm ci --ignore-scripts
-      - run: npm test
+      - name: Run backend test suite
+        working-directory: ${{ runner.temp }}/task-test
+        run: npm test
